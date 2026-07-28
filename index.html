@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda Pessoal Online</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#4f46e5,#7c3aed,#0ea5e9);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+}
+
+.container{
+    width:100%;
+    max-width:900px;
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 20px 40px rgba(0,0,0,.3);
+}
+
+header{
+    background:linear-gradient(90deg,#4338ca,#7e22ce);
+    color:white;
+    padding:25px;
+}
+
+header h1{
+    font-size:32px;
+}
+
+header p{
+    opacity:.9;
+}
+
+.form{
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr auto;
+    gap:10px;
+    padding:20px;
+}
+
+.form input,
+.form button{
+    padding:14px;
+    border-radius:10px;
+    border:none;
+    font-size:15px;
+}
+
+.form input{
+    background:#f3f4f6;
+}
+
+.form button{
+    background:#4f46e5;
+    color:white;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.form button:hover{
+    background:#312e81;
+}
+
+.search{
+    padding:0 20px 20px;
+}
+
+.search input{
+    width:100%;
+    padding:15px;
+    border-radius:10px;
+    border:none;
+    background:#eef2ff;
+}
+
+.lista{
+    padding:20px;
+}
+
+.item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f9fafb;
+    margin-bottom:15px;
+    padding:18px;
+    border-left:8px solid #4f46e5;
+    border-radius:12px;
+    transition:.3s;
+}
+
+.item:hover{
+    transform:translateY(-2px);
+}
+
+.info h3{
+    margin-bottom:5px;
+}
+
+.info small{
+    color:#666;
+}
+
+.concluida{
+    opacity:.6;
+    text-decoration:line-through;
+    border-left:8px solid #16a34a;
+}
+
+.acoes button{
+    border:none;
+    margin-left:5px;
+    padding:10px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    color:white;
+}
+
+.ok{
+    background:#16a34a;
+}
+
+.del{
+    background:#dc2626;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+    color:#666;
+}
+
+@media(max-width:700px){
+
+.form{
+grid-template-columns:1fr;
+}
+
+.item{
+flex-direction:column;
+align-items:flex-start;
+gap:15px;
+}
+
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<header>
+<h1>📅 Agenda Pessoal Online</h1>
+<p>Organize seus compromissos de forma simples.</p>
+</header>
+
+<div class="form">
+
+<input type="text" id="titulo" placeholder="Compromisso">
+
+<input type="date" id="data">
+
+<input type="time" id="hora">
+
+<button onclick="adicionar()">Adicionar</button>
+
+</div>
+
+<div class="search">
+<input type="text" id="pesquisa" placeholder="Pesquisar compromisso..." onkeyup="renderizar()">
+</div>
+
+<div class="lista" id="lista"></div>
+
+<footer>
+Agenda salva automaticamente no navegador.
+</footer>
+
+</div>
+
+<script>
+
+let tarefas = JSON.parse(localStorage.getItem("agenda")) || [];
+
+function salvar(){
+localStorage.setItem("agenda",JSON.stringify(tarefas));
+}
+
+function adicionar(){
+
+let titulo=document.getElementById("titulo").value;
+let data=document.getElementById("data").value;
+let hora=document.getElementById("hora").value;
+
+if(titulo==""){
+alert("Digite um compromisso.");
+return;
+}
+
+tarefas.push({
+titulo,
+data,
+hora,
+feito:false
+});
+
+document.getElementById("titulo").value="";
+document.getElementById("data").value="";
+document.getElementById("hora").value="";
+
+salvar();
+renderizar();
+
+}
+
+function concluir(i){
+tarefas[i].feito=!tarefas[i].feito;
+salvar();
+renderizar();
+}
+
+function excluir(i){
+
+if(confirm("Excluir compromisso?")){
+tarefas.splice(i,1);
+salvar();
+renderizar();
+}
+
+}
+
+function renderizar(){
+
+let pesquisa=document.getElementById("pesquisa").value.toLowerCase();
+
+let lista=document.getElementById("lista");
+
+lista.innerHTML="";
+
+tarefas.forEach((t,i)=>{
+
+if(!t.titulo.toLowerCase().includes(pesquisa))
+return;
+
+lista.innerHTML+=`
+
+<div class="item ${t.feito?'concluida':''}">
+
+<div class="info">
+
+<h3>${t.titulo}</h3>
+
+<small>📅 ${t.data || "--"} | 🕒 ${t.hora || "--"}</small>
+
+</div>
+
+<div class="acoes">
+
+<button class="ok" onclick="concluir(${i})">
+${t.feito?"↩":"✔"}
+</button>
+
+<button class="del" onclick="excluir(${i})">
+🗑
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+renderizar();
+
+</script>
+
+</body>
+</html>
